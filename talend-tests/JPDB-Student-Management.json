@@ -1,0 +1,290 @@
+{
+  "info": {
+    "name": "JPDB Student Management API Tests",
+    "description": "Complete test suite for Student Management System using JsonPowerDatabase",
+    "version": "1.0.0"
+  },
+  "variables": [
+    {
+      "key": "baseUrl",
+      "value": "http://api.login2explore.com:5577",
+      "description": "JsonPowerDatabase API Base URL"
+    },
+    {
+      "key": "token",
+      "value": "YOUR_CONNECTION_TOKEN_HERE",
+      "description": "JPDB Connection Token"
+    },
+    {
+      "key": "dbName",
+      "value": "SCHOOL-DB",
+      "description": "Database Name"
+    },
+    {
+      "key": "relName",
+      "value": "STUDENT-TABLE",
+      "description": "Relation/Table Name"
+    },
+    {
+      "key": "testRollNo",
+      "value": "TEST001",
+      "description": "Test Roll Number"
+    }
+  ],
+  "tests": [
+    {
+      "name": "1. Create Student",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/iml",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "token": "{{token}}",
+          "dbName": "{{dbName}}",
+          "cmd": "PUT",
+          "rel": "{{relName}}",
+          "jsonStr": {
+            "rollNo": "{{testRollNo}}",
+            "fullName": "Test Student",
+            "class": "12-A",
+            "email": "test@example.com"
+          }
+        }
+      },
+      "tests": [
+        "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+        "pm.test('Response has success status', function () { const jsonData = pm.response.json(); pm.expect(jsonData.status).to.eql(200); });"
+      ]
+    },
+    {
+      "name": "2. Get Student by Roll Number",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/irl",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "token": "{{token}}",
+          "dbName": "{{dbName}}",
+          "cmd": "GET_BY_KEY",
+          "rel": "{{relName}}",
+          "jsonStr": {
+            "rollNo": "{{testRollNo}}"
+          }
+        }
+      },
+      "tests": [
+        "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+        "pm.test('Student data retrieved', function () { const jsonData = pm.response.json(); pm.expect(jsonData.status).to.eql(200); const record = JSON.parse(jsonData.data).record; pm.expect(record.rollNo).to.eql(pm.variables.get('testRollNo')); pm.expect(record.fullName).to.eql('Test Student'); });"
+      ]
+    },
+    {
+      "name": "3. Update Student",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/iml",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "token": "{{token}}",
+          "dbName": "{{dbName}}",
+          "cmd": "UPDATE",
+          "rel": "{{relName}}",
+          "jsonStr": {
+            "rollNo": "{{testRollNo}}",
+            "fullName": "Updated Test Student",
+            "class": "12-B",
+            "email": "updated@example.com"
+          }
+        }
+      },
+      "tests": [
+        "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+        "pm.test('Update successful', function () { const jsonData = pm.response.json(); pm.expect(jsonData.status).to.eql(200); });"
+      ]
+    },
+    {
+      "name": "4. Verify Update",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/irl",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "token": "{{token}}",
+          "dbName": "{{dbName}}",
+          "cmd": "GET_BY_KEY",
+          "rel": "{{relName}}",
+          "jsonStr": {
+            "rollNo": "{{testRollNo}}"
+          }
+        }
+      },
+      "tests": [
+        "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+        "pm.test('Student data updated correctly', function () { const jsonData = pm.response.json(); const record = JSON.parse(jsonData.data).record; pm.expect(record.fullName).to.eql('Updated Test Student'); pm.expect(record.class).to.eql('12-B'); pm.expect(record.email).to.eql('updated@example.com'); });"
+      ]
+    },
+    {
+      "name": "5. Get All Students",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/irl",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "token": "{{token}}",
+          "dbName": "{{dbName}}",
+          "cmd": "GET_ALL",
+          "rel": "{{relName}}"
+        }
+      },
+      "tests": [
+        "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+        "pm.test('Students list retrieved', function () { const jsonData = pm.response.json(); pm.expect(jsonData.status).to.eql(200); if (jsonData.data) { const records = JSON.parse(jsonData.data).records; pm.expect(records).to.be.an('array'); } });"
+      ]
+    },
+    {
+      "name": "6. Delete Student",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/iml",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "token": "{{token}}",
+          "dbName": "{{dbName}}",
+          "cmd": "REMOVE",
+          "rel": "{{relName}}",
+          "jsonStr": {
+            "rollNo": "{{testRollNo}}"
+          }
+        }
+      },
+      "tests": [
+        "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+        "pm.test('Delete successful', function () { const jsonData = pm.response.json(); pm.expect(jsonData.status).to.eql(200); });"
+      ]
+    },
+    {
+      "name": "7. Verify Deletion",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/irl",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "token": "{{token}}",
+          "dbName": "{{dbName}}",
+          "cmd": "GET_BY_KEY",
+          "rel": "{{relName}}",
+          "jsonStr": {
+            "rollNo": "{{testRollNo}}"
+          }
+        }
+      },
+      "tests": [
+        "pm.test('Student not found (deleted)', function () { const jsonData = pm.response.json(); pm.expect(jsonData.status).to.not.eql(200); });"
+      ]
+    },
+    {
+      "name": "8. Test Invalid Token",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/irl",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "token": "invalid-token",
+          "dbName": "{{dbName}}",
+          "cmd": "GET_ALL",
+          "rel": "{{relName}}"
+        }
+      },
+      "tests": [
+        "pm.test('Invalid token returns error', function () { const jsonData = pm.response.json(); pm.expect(jsonData.status).to.not.eql(200); });"
+      ]
+    },
+    {
+      "name": "9. Test Duplicate Student Creation",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/iml",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "token": "{{token}}",
+          "dbName": "{{dbName}}",
+          "cmd": "PUT",
+          "rel": "{{relName}}",
+          "jsonStr": {
+            "rollNo": "DUPLICATE001",
+            "fullName": "Duplicate Test",
+            "class": "12-A",
+            "email": "duplicate@example.com"
+          }
+        }
+      },
+      "tests": [
+        "pm.test('First creation successful', function () { const jsonData = pm.response.json(); pm.expect(jsonData.status).to.eql(200); });"
+      ]
+    },
+    {
+      "name": "10. Test Duplicate Creation Error",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/iml",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "token": "{{token}}",
+          "dbName": "{{dbName}}",
+          "cmd": "PUT",
+          "rel": "{{relName}}",
+          "jsonStr": {
+            "rollNo": "DUPLICATE001",
+            "fullName": "Another Duplicate",
+            "class": "12-B",
+            "email": "another@example.com"
+          }
+        }
+      },
+      "tests": [
+        "pm.test('Duplicate creation fails', function () { const jsonData = pm.response.json(); pm.expect(jsonData.status).to.not.eql(200); });"
+      ]
+    },
+    {
+      "name": "11. Cleanup Duplicate Test Data",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/iml",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "token": "{{token}}",
+          "dbName": "{{dbName}}",
+          "cmd": "REMOVE",
+          "rel": "{{relName}}",
+          "jsonStr": {
+            "rollNo": "DUPLICATE001"
+          }
+        }
+      },
+      "tests": [
+        "pm.test('Cleanup successful', function () { const jsonData = pm.response.json(); pm.expect(jsonData.status).to.eql(200); });"
+      ]
+    }
+  ]
+}

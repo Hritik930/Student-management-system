@@ -1,0 +1,30 @@
+{
+  "name": "jpdb-student-management",
+  "version": "1.0.0",
+  "description": "Student Management System using JsonPowerDatabase",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve -s . -l 8000",
+    "dev": "python -m http.server 8000",
+    "test": "echo 'Use Talend API Tester for API testing'",
+    "build": "echo 'No build process needed for static files'"
+  },
+  "keywords": [
+    "jsonpowerdb",
+    "jpdb",
+    "student-management",
+    "crud",
+    "rest-api",
+    "login2explore"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/jpdb-student-management.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yourusername/jpdb-student-management/issues"
+  },
+  "homepage": "https://github.com/yourusername/jpdb-student-management#readme"
+}
